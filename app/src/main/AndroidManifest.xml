@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.example.vitalence">
 
+    <!-- Permisos -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
@@ -13,32 +14,66 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Vitalence">
 
-        <!-- Splash como launcher -->
+        <!-- Pantalla de cambio de contraseña NUEVA -->
+        <activity
+            android:name=".ChangePasswordActivity"
+            android:exported="false" />
+
+        <!-- Preguntas de seguridad -->
+        <activity
+            android:name=".SecurityQuestionsActivity"
+            android:exported="false" />
+
+        <!-- Ajustes / datos del usuario -->
+        <activity
+            android:name=".SettingsDataActivity"
+            android:exported="false" />
+
+        <!-- Perfil dentro de la app (datos visibles) -->
+        <activity
+            android:name=".ProfileActivity"
+            android:exported="false" />
+
+        <!-- Pantalla para editar perfil -->
+        <activity
+            android:name=".UserProfileActivity"
+            android:exported="false" />
+
+        <!-- Completar perfil al registrarse -->
+        <activity
+            android:name=".CompleteProfileActivity"
+            android:exported="false" />
+
+        <!-- Recuperar contraseña por correo -->
+        <activity
+            android:name=".ForgotPasswordActivity"
+            android:exported="false" />
+
+        <!-- Dashboard principal -->
+        <activity
+            android:name=".DashboardActivity"
+            android:exported="false" />
+
+        <!-- Registro -->
+        <activity
+            android:name=".RegisterActivity"
+            android:exported="false" />
+
+        <!-- SPLASH: esta es la pantalla que arranca la app -->
         <activity
             android:name=".SplashActivity"
-            android:exported="true"
-            android:theme="@style/Theme.Vitalence">
+            android:exported="true">
             <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
-        <activity android:name=".LoginActivity" android:exported="false" />
-        <activity android:name=".RegisterActivity" android:exported="false" />
-        <activity android:name=".ForgotPasswordActivity" android:exported="false" />
-        <activity android:name=".CompleteProfileActivity" android:exported="false" />
-        <activity android:name=".DashboardActivity" android:exported="false" />
-        <activity android:name=".SettingsDataActivity" android:exported="false" />
-        <activity android:name=".UserProfileActivity" android:exported="false" />
-        <activity android:name=".PulseActivity" android:exported="false" />
-
-        <!-- Nueva pantalla Perfil -->
+        <!-- LOGIN: ya no es la pantalla principal -->
         <activity
-            android:name=".ProfileActivity"
-            android:exported="false"
-            android:label="Perfil"
-            android:theme="@style/Theme.Vitalence" />
+            android:name=".LoginActivity"
+            android:exported="false" />
 
     </application>
+
 </manifest>

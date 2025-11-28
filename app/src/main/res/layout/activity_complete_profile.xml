@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    android:background="@color/white">
+    android:background="@color/white"
+    tools:context=".CompleteProfileActivity">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -12,7 +14,7 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <!-- Encabezado con logo y título -->
+        <!-- Encabezado -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -22,8 +24,8 @@
 
             <ImageView
                 android:id="@+id/imgLogo"
-                android:layout_width="120dp"
-                android:layout_height="120dp"
+                android:layout_width="100dp"
+                android:layout_height="100dp"
                 android:src="@drawable/logo"
                 android:contentDescription="@string/logo_desc" />
 
@@ -31,150 +33,159 @@
                 android:id="@+id/tvTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Completa tu perfil"
+                android:text="@string/complete_profile_title"
                 android:textStyle="bold"
                 android:textColor="@color/text_primary"
-                android:textSize="28sp"
-                android:layout_marginTop="10dp" />
+                android:textSize="26sp"
+                android:layout_marginTop="8dp" />
 
             <TextView
                 android:id="@+id/tvSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Estos datos nos ayudan a personalizar tu experiencia"
+                android:text="@string/complete_profile_subtitle"
                 android:textColor="@color/text_secondary"
-                android:textSize="16sp"
+                android:textSize="15sp"
                 android:layout_marginTop="4dp" />
         </LinearLayout>
 
-        <!-- Fecha de nacimiento -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilFecha"
-            style="@style/Widget.Material3.TextInputLayout.FilledBox"
+        <!-- Tarjeta principal -->
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            app:boxBackgroundColor="@color/input_bg"
-            app:boxCornerRadiusTopStart="25dp"
-            app:boxCornerRadiusTopEnd="25dp"
-            app:boxCornerRadiusBottomStart="25dp"
-            app:boxCornerRadiusBottomEnd="25dp"
-            app:helperTextTextAppearance="@style/TextInputHelper.Large"
-            app:errorTextAppearance="@style/TextInputError.Large">
+            app:cardCornerRadius="20dp"
+            app:cardUseCompatPadding="true"
+            app:cardElevation="6dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="12dp">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etFecha"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:focusable="false"
-                android:clickable="true"
-                android:hint="Fecha de nacimiento"
-                android:textSize="17sp" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
 
-        <!-- Sexo -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilSexo"
-            style="@style/Widget.Material3.TextInputLayout.FilledBox.ExposedDropdownMenu"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            app:boxBackgroundColor="@color/input_bg"
-            app:boxCornerRadiusTopStart="25dp"
-            app:boxCornerRadiusTopEnd="25dp"
-            app:boxCornerRadiusBottomStart="25dp"
-            app:boxCornerRadiusBottomEnd="25dp">
+                <!-- Edad -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilEdad"
+                    style="@style/Widget.Material3.TextInputLayout.FilledBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:boxBackgroundColor="@color/input_bg"
+                    app:boxCornerRadiusTopStart="25dp"
+                    app:boxCornerRadiusTopEnd="25dp"
+                    app:boxCornerRadiusBottomStart="25dp"
+                    app:boxCornerRadiusBottomEnd="25dp">
 
-            <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                android:id="@+id/actSexo"
-                android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:hint="Sexo"
-                android:inputType="none"
-                android:textSize="17sp"
-                android:dropDownVerticalOffset="8dp"
-                android:dropDownHeight="wrap_content" />
-        </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etEdad"
+                        android:layout_width="match_parent"
+                        android:layout_height="60dp"
+                        android:hint="Edad"
+                        android:textSize="17sp"
+                        android:inputType="number" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Altura -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilAltura"
-            style="@style/Widget.Material3.TextInputLayout.FilledBox"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            app:boxBackgroundColor="@color/input_bg"
-            app:boxCornerRadiusTopStart="25dp"
-            app:boxCornerRadiusTopEnd="25dp"
-            app:boxCornerRadiusBottomStart="25dp"
-            app:boxCornerRadiusBottomEnd="25dp"
-            app:suffixText="cm"
-            app:helperTextTextAppearance="@style/TextInputHelper.Large"
-            app:errorTextAppearance="@style/TextInputError.Large">
+                <!-- Género -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilGenero"
+                    style="@style/Widget.Material3.TextInputLayout.FilledBox.ExposedDropdownMenu"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    app:boxBackgroundColor="@color/input_bg"
+                    app:boxCornerRadiusTopStart="25dp"
+                    app:boxCornerRadiusTopEnd="25dp"
+                    app:boxCornerRadiusBottomStart="25dp"
+                    app:boxCornerRadiusBottomEnd="25dp">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etAltura"
-                android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:hint="Altura"
-                android:textSize="17sp"
-                android:inputType="number" />
-        </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                        android:id="@+id/actGenero"
+                        android:layout_width="match_parent"
+                        android:layout_height="60dp"
+                        android:hint="Género"
+                        android:inputType="none"
+                        android:textSize="17sp" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Peso -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilPeso"
-            style="@style/Widget.Material3.TextInputLayout.FilledBox"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            app:boxBackgroundColor="@color/input_bg"
-            app:boxCornerRadiusTopStart="25dp"
-            app:boxCornerRadiusTopEnd="25dp"
-            app:boxCornerRadiusBottomStart="25dp"
-            app:boxCornerRadiusBottomEnd="25dp"
-            app:suffixText="kg"
-            app:helperTextTextAppearance="@style/TextInputHelper.Large"
-            app:errorTextAppearance="@style/TextInputError.Large">
+                <!-- Peso -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilPeso"
+                    style="@style/Widget.Material3.TextInputLayout.FilledBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    app:boxBackgroundColor="@color/input_bg"
+                    app:boxCornerRadiusTopStart="25dp"
+                    app:boxCornerRadiusTopEnd="25dp"
+                    app:boxCornerRadiusBottomStart="25dp"
+                    app:boxCornerRadiusBottomEnd="25dp"
+                    app:suffixText="kg">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etPeso"
-                android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:hint="Peso"
-                android:textSize="17sp"
-                android:inputType="numberDecimal" />
-        </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etPeso"
+                        android:layout_width="match_parent"
+                        android:layout_height="60dp"
+                        android:hint="Peso"
+                        android:textSize="17sp"
+                        android:inputType="numberDecimal" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Enfermedad -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilEnfermedad"
-            style="@style/Widget.Material3.TextInputLayout.FilledBox"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            app:boxBackgroundColor="@color/input_bg"
-            app:boxCornerRadiusTopStart="25dp"
-            app:boxCornerRadiusTopEnd="25dp"
-            app:boxCornerRadiusBottomStart="25dp"
-            app:boxCornerRadiusBottomEnd="25dp"
-            app:helperTextTextAppearance="@style/TextInputHelper.Large"
-            app:errorTextAppearance="@style/TextInputError.Large">
+                <!-- Altura -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilAltura"
+                    style="@style/Widget.Material3.TextInputLayout.FilledBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    app:boxBackgroundColor="@color/input_bg"
+                    app:boxCornerRadiusTopStart="25dp"
+                    app:boxCornerRadiusTopEnd="25dp"
+                    app:boxCornerRadiusBottomStart="25dp"
+                    app:boxCornerRadiusBottomEnd="25dp"
+                    app:suffixText="cm">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etEnfermedad"
-                android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:hint="Enfermedad"
-                android:textSize="17sp" />
-        </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etAltura"
+                        android:layout_width="match_parent"
+                        android:layout_height="60dp"
+                        android:hint="Altura"
+                        android:textSize="17sp"
+                        android:inputType="numberDecimal" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Diagnóstico -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilDiagnostico"
+                    style="@style/Widget.Material3.TextInputLayout.FilledBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    app:boxBackgroundColor="@color/input_bg"
+                    app:boxCornerRadiusTopStart="25dp"
+                    app:boxCornerRadiusTopEnd="25dp"
+                    app:boxCornerRadiusBottomStart="25dp"
+                    app:boxCornerRadiusBottomEnd="25dp">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etDiagnostico"
+                        android:layout_width="match_parent"
+                        android:layout_height="100dp"
+                        android:hint="Diagnóstico"
+                        android:inputType="textMultiLine"
+                        android:gravity="top"
+                        android:textSize="17sp" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Botón GUARDAR -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnGuardar"
             android:layout_width="match_parent"
             android:layout_height="60dp"
-            android:layout_marginTop="22dp"
+            android:layout_marginTop="8dp"
             android:text="GUARDAR"
             android:textStyle="bold"
             android:textSize="17sp"
@@ -182,11 +193,8 @@
             app:backgroundTint="@color/vitalence_red"
             android:textColor="@color/white" />
 
-        <!-- espacio final -->
         <Space
             android:layout_width="match_parent"
-            android:layout_height="20dp" />
-
+            android:layout_height="30dp" />
     </LinearLayout>
 </ScrollView>
-

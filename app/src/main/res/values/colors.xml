@@ -1,9 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="vitalence_red">#B8323B</color>
-    <color name="vitalence_red_dark">#9E2931</color>
+    <!-- Colores principales de la app -->
+    <color name="vitalence_red">#D7263D</color>
+    <color name="vitalence_red_dark">#B02033</color>
+
+    <!-- Texto -->
     <color name="text_primary">#222222</color>
-    <color name="text_secondary">#8A8A8A</color>
-    <color name="input_bg">#F2F2F2</color>
+    <color name="text_secondary">#777777</color>
+
+    <!-- Fondo de inputs / cards -->
+    <color name="input_bg">#FFF3F3F3</color>
+
+    <!-- Colores que te pedía el dashboard -->
+    <color name="outline">#FFE0E0E0</color>
+    <color name="ok_green">#28A745</color>
+    <color name="warn_yellow">#FFF4C542</color>
+
+    <!-- Para el launcher -->
+    <color name="launcher_bg">#FFFFFF</color>
+
+    <!-- Básicos -->
     <color name="white">#FFFFFF</color>
-    <color name="launcher_bg">#FFF5F5</color>
+    <color name="black">#000000</color>
 </resources>

@@ -1,141 +1,103 @@
 package com.example.vitalence
 
 import android.content.Intent
-import android.content.SharedPreferences
-import android.content.res.ColorStateList
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
-import android.util.Patterns
-import android.view.View
+import android.widget.Button
+import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
-import com.google.android.material.button.MaterialButton
-import com.google.android.material.snackbar.Snackbar
-import com.google.android.material.textfield.TextInputLayout
+import com.google.android.material.textfield.TextInputEditText
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import at.favre.lib.crypto.bcrypt.BCrypt
+import java.util.Date
 
 class RegisterActivity : AppCompatActivity() {
 
-    private lateinit var tilName: TextInputLayout
-    private lateinit var tilEmail: TextInputLayout
-    private lateinit var tilPass: TextInputLayout
-    private lateinit var tilPassConfirm: TextInputLayout
-    private lateinit var btnRegister: MaterialButton
-    private lateinit var sharedPreferences: SharedPreferences
+    private lateinit var etEmail: TextInputEditText
+    private lateinit var etPassword: TextInputEditText
+    private lateinit var etConfirm: TextInputEditText
+    private lateinit var btnRegister: Button
+    private lateinit var tvIrALogin: TextView
+
+    private val auth by lazy { FirebaseAuth.getInstance() }
+    private val db by lazy { FirebaseFirestore.getInstance() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_register)
 
-        tilName = findViewById(R.id.tilName)
-        tilEmail = findViewById(R.id.tilEmail)
-        tilPass = findViewById(R.id.tilPass)
-        tilPassConfirm = findViewById(R.id.tilPassConfirm)
+        etEmail = findViewById(R.id.etEmail)
+        etPassword = findViewById(R.id.etPassword)
+        etConfirm = findViewById(R.id.etConfirmPassword)
         btnRegister = findViewById(R.id.btnRegister)
+        tvIrALogin = findViewById(R.id.tvIrALogin)
 
-        sharedPreferences = getSharedPreferences("VitalencePrefs", MODE_PRIVATE)
-
-        findViewById<View>(R.id.tvHaveAccount).setOnClickListener {
+        tvIrALogin.setOnClickListener {
+            startActivity(Intent(this, LoginActivity::class.java))
             finish()
         }
 
-        btnRegister.setOnClickListener { doRegister() }
+        btnRegister.setOnClickListener {
+            val email = etEmail.text?.toString()?.trim() ?: ""
+            val pass = etPassword.text?.toString()?.trim() ?: ""
+            val confirm = etConfirm.text?.toString()?.trim() ?: ""
 
-        val watcher = object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun afterTextChanged(s: Editable?) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                validate()
+            if (email.isEmpty() || pass.isEmpty() || confirm.isEmpty()) {
+                Toast.makeText(this, "Completa todos los campos", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
             }
+            if (pass != confirm) {
+                Toast.makeText(this, "Las contraseñas no coinciden", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            auth.createUserWithEmailAndPassword(email, pass)
+                .addOnSuccessListener { res ->
+                    val uid = res.user?.uid ?: return@addOnSuccessListener
+
+                    val hash = BCrypt.withDefaults().hashToString(10, pass.toCharArray())
+
+                    val usuario = hashMapOf(
+                        "uid" to uid,
+                        "email" to email,
+                        "nombre" to email.substringBefore("@"),
+                        "password" to hash,
+                        "rol" to "user",
+                        "fecha_registro" to Date()
+                    )
+
+                    // 🔹1. Guardar usuario en "usuarios"
+                    db.collection("usuarios").document(uid)
+                        .set(usuario)
+                        .addOnSuccessListener {
+
+                            // 🔹2. CREAR PERFIL EN "pacientes" PARA QUE EL DASHBOARD FUNCIONE
+                            val paciente = hashMapOf(
+                                "nombres" to email.substringBefore("@"),
+                                "correo" to email,
+                                "dispositivoId" to "1"  // Cambia si asignas otro
+                            )
+
+                            db.collection("pacientes").document(uid)
+                                .set(paciente)
+                                .addOnSuccessListener {
+                                    Toast.makeText(this, "Cuenta creada. Inicia sesión.", Toast.LENGTH_SHORT).show()
+
+                                    startActivity(Intent(this, LoginActivity::class.java))
+                                    finish()
+                                }
+                                .addOnFailureListener {
+                                    Toast.makeText(this, "Error guardando paciente: ${it.message}", Toast.LENGTH_SHORT).show()
+                                }
+                        }
+                        .addOnFailureListener {
+                            Toast.makeText(this, "Error: ${it.message}", Toast.LENGTH_SHORT).show()
+                        }
+                }
+                .addOnFailureListener {
+                    Toast.makeText(this, "Error: ${it.message}", Toast.LENGTH_SHORT).show()
+                }
         }
-        tilName.editText?.addTextChangedListener(watcher)
-        tilEmail.editText?.addTextChangedListener(watcher)
-        tilPass.editText?.addTextChangedListener(watcher)
-        tilPassConfirm.editText?.addTextChangedListener(watcher)
-
-        validate()
-    }
-
-    private fun validate() {
-        val name = tilName.editText?.text?.toString()?.trim().orEmpty()
-        val email = tilEmail.editText?.text?.toString()?.trim().orEmpty()
-        val pass = tilPass.editText?.text?.toString().orEmpty()
-        val passConfirm = tilPassConfirm.editText?.text?.toString().orEmpty()
-
-        val okName = name.isNotEmpty()
-        tilName.error = if (okName) null else "El nombre es obligatorio"
-
-        val okEmail = Patterns.EMAIL_ADDRESS.matcher(email).matches()
-        tilEmail.error = if (email.isEmpty() || okEmail) null else "Correo inválido"
-        tilEmail.helperText = when {
-            email.isEmpty() -> null
-            okEmail -> "Correo válido ✅"
-            else -> "Ejemplo: usuario@dominio.com"
-        }
-        val helperColor = ContextCompat.getColor(this,
-            if (okEmail) R.color.vitalence_red else R.color.text_secondary)
-        tilEmail.setHelperTextColor(ColorStateList.valueOf(helperColor))
-
-        val hasLen = pass.length >= 8
-        val hasUp = pass.any { it.isUpperCase() }
-        val hasLow = pass.any { it.isLowerCase() }
-        val hasNum = pass.any { it.isDigit() }
-        val hasSym = pass.any { "!@#\$%^&*()-_=+[]{};:'\",.<>?/\\|`~".contains(it) }
-        val okPass = hasLen && hasUp && hasLow && hasNum && hasSym
-
-        tilPass.error = null
-        tilPass.helperText = when {
-            pass.isEmpty() -> "Usa 8+ caracteres, mayúscula, número y símbolo"
-            !hasLen -> "Añade más caracteres (mín. 8)"
-            !hasUp -> "Agrega una MAYÚSCULA"
-            !hasLow -> "Agrega una minúscula"
-            !hasNum -> "Agrega un número"
-            !hasSym -> "Agrega un símbolo (ej. @ # ! ?)"
-            else -> "Contraseña segura ✅"
-        }
-        val passHelperColor = ContextCompat.getColor(this,
-            if (okPass) R.color.vitalence_red else R.color.text_secondary)
-        tilPass.setHelperTextColor(ColorStateList.valueOf(passHelperColor))
-
-        val okPassMatch = pass == passConfirm && pass.isNotEmpty()
-        tilPassConfirm.error = if (passConfirm.isEmpty() || okPassMatch) null else "Las contraseñas no coinciden"
-        tilPassConfirm.helperText = when {
-            passConfirm.isEmpty() -> "Confirma tu contraseña"
-            okPassMatch -> "Las contraseñas coinciden ✅"
-            else -> "Las contraseñas deben ser iguales"
-        }
-        val confirmHelperColor = ContextCompat.getColor(this,
-            if (okPassMatch) R.color.vitalence_red else R.color.text_secondary)
-        tilPassConfirm.setHelperTextColor(ColorStateList.valueOf(confirmHelperColor))
-
-        btnRegister.isEnabled = okName && okEmail && okPass && okPassMatch
-        btnRegister.alpha = if (btnRegister.isEnabled) 1f else 0.5f
-    }
-
-    private fun doRegister() {
-        val name = tilName.editText?.text?.toString()?.trim()
-        val email = tilEmail.editText?.text?.toString()?.trim()
-        val pass = tilPass.editText?.text?.toString()
-
-        // Guardar datos del usuario (localmente en SharedPreferences)
-        with(sharedPreferences.edit()) {
-            putString("user_name", name)
-            putString("user_email", email)
-            putString("user_password", pass) // En producción debería ser encriptado
-            putBoolean("profile_completed", false) // Por defecto no ha completado el perfil
-            apply()
-        }
-
-        val snack = Snackbar.make(findViewById(android.R.id.content),
-            "Registro exitoso 🎉\nAhora inicia sesión", Snackbar.LENGTH_LONG)
-        snack.view.findViewById<android.widget.TextView>(
-            com.google.android.material.R.id.snackbar_text
-        )?.textSize = 18f
-        snack.show()
-
-        // Regresar al login después de un momento
-        btnRegister.postDelayed({
-            finish()
-        }, 2000)
     }
 }

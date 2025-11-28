@@ -1,139 +1,106 @@
 package com.example.vitalence
 
 import android.content.Intent
-import android.content.SharedPreferences
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
-import android.widget.ArrayAdapter
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.datepicker.MaterialDatePicker
-import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
-import java.text.SimpleDateFormat
-import java.util.*
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
 
 class CompleteProfileActivity : AppCompatActivity() {
 
-    private lateinit var tilFecha: TextInputLayout
-    private lateinit var etFecha: TextInputEditText
-    private lateinit var actSexo: MaterialAutoCompleteTextView
-    private lateinit var tilAltura: TextInputLayout
-    private lateinit var tilPeso: TextInputLayout
-    private lateinit var etEnfermedad: TextInputEditText
-    private lateinit var btnGuardar: MaterialButton
-    private lateinit var sharedPreferences: SharedPreferences
+    private lateinit var db: FirebaseFirestore
+    private lateinit var auth: FirebaseAuth
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_complete_profile)
 
-        tilFecha = findViewById(R.id.tilFecha)
-        etFecha = findViewById(R.id.etFecha)
-        actSexo = findViewById(R.id.actSexo)
-        tilAltura = findViewById(R.id.tilAltura)
-        tilPeso = findViewById(R.id.tilPeso)
-        etEnfermedad = findViewById(R.id.etEnfermedad)
-        btnGuardar = findViewById(R.id.btnGuardar)
+        db = FirebaseFirestore.getInstance()
+        auth = FirebaseAuth.getInstance()
 
-        sharedPreferences = getSharedPreferences("VitalencePrefs", MODE_PRIVATE)
+        // views
+        val etEdad = findViewById<TextInputEditText>(R.id.etEdad)
+        val actGenero = findViewById<MaterialAutoCompleteTextView>(R.id.actGenero)
+        val etPeso = findViewById<TextInputEditText>(R.id.etPeso)
+        val etAltura = findViewById<TextInputEditText>(R.id.etAltura)
+        val etDiagnostico = findViewById<TextInputEditText>(R.id.etDiagnostico)
+        val btnGuardar = findViewById<MaterialButton>(R.id.btnGuardar)
 
-        // Configurar Spinner de sexo
-        actSexo.setAdapter(ArrayAdapter(
-            this,
-            android.R.layout.simple_list_item_1,
-            resources.getStringArray(R.array.sexo_options_complete)
-        ))
+        // opciones del combo
+        val generos = arrayOf("Femenino", "Masculino", "Otro")
+        actGenero.setSimpleItems(generos)
 
-        // Configurar DatePicker para fecha de nacimiento
-        etFecha.setOnClickListener { showDatePicker() }
+        // uid que viene del intent o del usuario logueado
+        val uidFromIntent = intent.getStringExtra("uid")
+        val uid = uidFromIntent ?: auth.currentUser?.uid
 
-        // Configurar botón guardar
-        btnGuardar.setOnClickListener { guardar() }
-
-        // Validación en tiempo real
-        val watcher = object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun afterTextChanged(s: Editable?) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                validate()
+        btnGuardar.setOnClickListener {
+            if (uid == null) {
+                Toast.makeText(this, "No se encontró el usuario.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
             }
+
+            val edad = etEdad.text?.toString()?.trim().orEmpty()
+            val genero = actGenero.text?.toString()?.trim().orEmpty()
+            val peso = etPeso.text?.toString()?.trim().orEmpty()
+            val altura = etAltura.text?.toString()?.trim().orEmpty()
+            val diagnostico = etDiagnostico.text?.toString()?.trim().orEmpty()
+
+            if (edad.isEmpty() || genero.isEmpty()) {
+                Toast.makeText(this, "Completa al menos edad y género", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            // este es el doc que quieres en "pacientes"
+            val pacienteData = hashMapOf(
+                "edad" to edad,
+                // en tu base lo tenías como "sexo"
+                "sexo" to genero,
+                // en tu base lo tenías como "estatura"
+                "estatura" to altura,
+                "peso" to peso,
+                "diagnostico" to diagnostico,
+                "usuario_id" to uid,
+                "fecha_registro" to FieldValue.serverTimestamp()
+            )
+
+            // 1. guardar/actualizar paciente
+            db.collection("pacientes")
+                .document(uid)              // mismo id que el usuario
+                .set(pacienteData)
+                .addOnSuccessListener {
+                    // 2. crear (o al menos dejar uno) en signos_vitales para el dashboard
+                    val signosIniciales = hashMapOf(
+                        "paciente_id" to uid,
+                        "frecuencia_cardiaca" to 72,   // puedes cambiarlo luego
+                        "oxigenacion" to 98,
+                        "temperatura" to 36.6,
+                        "fecha_registro" to FieldValue.serverTimestamp()
+                    )
+
+                    db.collection("signos_vitales")
+                        .add(signosIniciales)
+                        .addOnCompleteListener {
+                            // ya con todo guardado lo mandamos al dashboard
+                            Toast.makeText(
+                                this,
+                                "Perfil guardado correctamente",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                            val i = Intent(this, DashboardActivity::class.java)
+                            i.putExtra("uid", uid)
+                            startActivity(i)
+                            finish()
+                        }
+                }
+                .addOnFailureListener {
+                    Toast.makeText(this, "Error: ${it.message}", Toast.LENGTH_SHORT).show()
+                }
         }
-        tilAltura.editText?.addTextChangedListener(watcher)
-        tilPeso.editText?.addTextChangedListener(watcher)
-        etEnfermedad.addTextChangedListener(watcher)
-
-        actSexo.addTextChangedListener(watcher)
-
-        // Validar al inicio
-        validate()
-    }
-
-    private fun showDatePicker() {
-        val picker = MaterialDatePicker.Builder.datePicker()
-            .setTitleText("Selecciona tu fecha de nacimiento")
-            .setSelection(MaterialDatePicker.thisMonthInUtcMilliseconds())
-            .build()
-
-        picker.addOnPositiveButtonClickListener { utcMillis ->
-            val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
-            etFecha.setText(sdf.format(Date(utcMillis)))
-            validate()
-        }
-        picker.show(supportFragmentManager, "fecha_nac")
-    }
-
-    private fun validate() {
-        val fechaOk = !etFecha.text.isNullOrBlank()
-        val sexoOk = !actSexo.text.isNullOrBlank()
-        val alturaOk = tilAltura.editText?.text?.toString()?.trim()?.toIntOrNull()?.let { it in 80..250 } == true
-        val pesoOk = tilPeso.editText?.text?.toString()?.trim()?.toFloatOrNull()?.let { it in 20f..500f } == true
-        val enfermedadOk = !etEnfermedad.text.isNullOrBlank()
-
-        tilFecha.error = if (fechaOk) null else "Elige una fecha"
-        findViewById<TextInputLayout>(R.id.tilSexo).error = if (sexoOk) null else "Selecciona el sexo"
-        tilAltura.error = if (alturaOk) null else "Altura inválida (80-250 cm)"
-        tilPeso.error = if (pesoOk) null else "Peso inválido (20-500 kg)"
-        findViewById<TextInputLayout>(R.id.tilEnfermedad).error = if (enfermedadOk) null else "Ingresa una enfermedad"
-
-        btnGuardar.isEnabled = fechaOk && sexoOk && alturaOk && pesoOk && enfermedadOk
-        btnGuardar.alpha = if (btnGuardar.isEnabled) 1f else 0.5f
-    }
-
-    private fun guardar() {
-        val fecha = etFecha.text.toString()
-        val sexo = actSexo.text.toString()
-        val altura = tilAltura.editText?.text.toString()
-        val peso = tilPeso.editText?.text.toString()
-        val enfermedad = etEnfermedad.text.toString()
-
-        // Guardar datos del perfil
-        with(sharedPreferences.edit()) {
-            putString("profile_fecha", fecha)
-            putString("profile_sexo", sexo)
-            putString("profile_altura", altura)
-            putString("profile_peso", peso)
-            putString("profile_enfermedad", enfermedad)
-            putBoolean("profile_completed", true)
-            apply()
-        }
-
-        // Mostrar mensaje
-        val snack = Snackbar.make(findViewById(android.R.id.content),
-            "Podrás modificar tus datos después en Configuración de datos 📝", Snackbar.LENGTH_LONG)
-        snack.view.findViewById<android.widget.TextView>(
-            com.google.android.material.R.id.snackbar_text
-        )?.textSize = 18f
-        snack.show()
-
-        // Redirigir al Dashboard
-        btnGuardar.postDelayed({
-            startActivity(Intent(this, DashboardActivity::class.java))
-            finish()
-        }, 2000)
     }
 }
-

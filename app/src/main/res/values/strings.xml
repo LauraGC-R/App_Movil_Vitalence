@@ -1,5 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- nombre de la app -->
     <string name="app_name">Vitalence</string>
+    <string name="logo_desc">Logo Vitalence</string>
+
+    <!-- LOGIN -->
     <string name="welcome">Bienvenido a</string>
     <string name="brand">Vitalence</string>
     <string name="subtitle">Inicia sesión con tu cuenta</string>
@@ -7,6 +13,20 @@
     <string name="password">Contraseña</string>
     <string name="sign_in">INICIAR SESIÓN</string>
     <string name="forgot">OLVIDÉ LA CONTRASEÑA</string>
-    <string name="register">REGÍSTRATE</string>
-    <string name="logo_desc">Logo Vitalence</string>
+    <string name="register">Regístrate</string>
+    <string name="no_account">¿No tienes cuenta? Regístrate aquí</string>
+
+    <!-- REGISTRO -->
+    <string name="create_account">Crear cuenta</string>
+    <string name="confirm_password">Confirmar contraseña</string>
+    <string name="register_btn">REGISTRARME</string>
+    <string name="already_account">¿Ya tienes cuenta? Inicia sesión</string>
+
+    <!-- COMPLETAR PERFIL -->
+    <string name="complete_profile_title">Completa tu perfil</string>
+    <string name="complete_profile_subtitle">
+        Estos datos nos ayudan a darte recomendaciones y métricas acordes a ti.
+    </string>
+    <string name="save">GUARDAR</string>
+
 </resources>

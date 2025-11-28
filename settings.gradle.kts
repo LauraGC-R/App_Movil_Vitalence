@@ -1,17 +1,13 @@
 pluginManagement {
     repositories {
-        google {
-            content {
-                includeGroupByRegex("com\\.android.*")
-                includeGroupByRegex("com\\.google.*")
-                includeGroupByRegex("androidx.*")
-            }
-        }
+        google()
         mavenCentral()
         gradlePluginPortal()
     }
 }
+
 dependencyResolutionManagement {
+    // tu proyecto está así, por eso no podemos poner repos en los build.gradle
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
@@ -19,6 +15,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Vitalance"
+rootProject.name = "VitalenceNew"
 include(":app")
- 

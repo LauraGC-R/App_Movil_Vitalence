@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Tus layouts piden este: lo creamos -->
+    <style name="TextAppearance.MaterialComponents.Body2" parent="@style/TextAppearance.AppCompat.Body2" />
+
+    <!-- Tus layouts piden este tema de Material3: lo creamos apuntando a AppCompat -->
+    <style name="Theme.Material3.DayNight.NoActionBar" parent="@style/Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/vitalence_red</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/vitalence_red</item>
+    </style>
+
+</resources>

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "493881358893",
+    "project_id": "vitalencedb",
+    "storage_bucket": "vitalencedb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:493881358893:android:9741f8e5947ca9c8d496a4",
+        "android_client_info": {
+          "package_name": "com.example.vitalence"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBRUJpsItCG_UvbMocXa3LzuuFlTiAu4Zw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
